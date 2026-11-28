@@ -358,14 +358,41 @@ namespace Core_BetterPenetration
             if (ociChar == null || ociChar.fkCtrl == null)
                 return;
 
+            bool keepFK = TimelineRotatesDanBone(ociChar);
             foreach (var targetInfo in ociChar.fkCtrl.listBones)
             {
-                if (targetInfo == null || !targetInfo.enable || targetInfo.gameObject == null)
+                if (targetInfo == null || targetInfo.gameObject == null || !IsDanBone(targetInfo.gameObject.name))
                     continue;
 
-                if (IsDanBone(targetInfo.gameObject.name))
+                if (keepFK && danBonesReleased.Remove(targetInfo))
+                    targetInfo.enable = true;
+                else if (!keepFK && targetInfo.enable)
+                {
                     targetInfo.enable = false;
+                    danBonesReleased.Add(targetInfo);
+                }
             }
+        }
+
+        private readonly HashSet<FKCtrl.TargetInfo> danBonesReleased = new HashSet<FKCtrl.TargetInfo>();
+
+        // Compatibility hack: older scenes bend the penis by rotating a dan bone's FK node in Timeline, so those
+        // characters keep the bones in FK. Timeline loads after the first release, hence the bones given back.
+        private static bool TimelineRotatesDanBone(OCIChar ociChar)
+        {
+            var interpolables = Traverse.CreateWithType("Timeline.Timeline").Field("_self").Field("_interpolables").GetValue() as IDictionary;
+            if (interpolables == null)
+                return false;
+
+            foreach (object interpolable in interpolables.Values)
+            {
+                var traverse = Traverse.Create(interpolable);
+                if (traverse.Field("oci").GetValue() == ociChar && traverse.Field("id").GetValue() as string == "guideObjectRot" &&
+                    traverse.Field("parameter").GetValue() is GuideObject guideObject && guideObject.transformTarget != null &&
+                    IsDanBone(guideObject.transformTarget.name))
+                    return true;
+            }
+            return false;
         }
 
         private static bool IsDanBone(string boneName)
