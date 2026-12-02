@@ -201,9 +201,47 @@ namespace Core_BetterPenetration
             base.Update();
         }
 
+        // True if NodesConstraints holds a constraint on this penis's entry target that is switched off,
+        // or one that auto-targeting did not create.
+        private bool SceneConstrainsDanEntry(BaseUnityPlugin plugin)
+        {
+            if (danEntryChild == null)
+                return false;
+
+            IList constraintsList = Traverse.Create(plugin).Field<IList>("_constraints").Value;
+            if (constraintsList == null)
+                return false;
+
+            foreach (var constraint in constraintsList)
+            {
+                if (constraint == null)
+                    continue;
+
+                Traverse constraintTraverse = Traverse.Create(constraint);
+                if (constraintTraverse.Field<Transform>("childTransform").Value != danEntryChild)
+                    continue;
+
+                // Switched off: someone took this penis out on purpose (by hand or from Timeline), even
+                // if auto-target made the constraint in the first place.
+                if (!constraintTraverse.Field<bool>("enabled").Value)
+                    return true;
+
+                string alias = constraintTraverse.Field<string>("alias").Value;
+                if (alias == null || !alias.EndsWith("Penis First Target"))
+                    return true;
+            }
+            return false;
+        }
+
         internal void CheckAutoTarget(BaseUnityPlugin plugin)
         {
             if (controllerOptions.danAutoTarget == ControllerOptions.AutoTarget.Off || !danTargetsValid)
+                return;
+
+            // A penis the scene constrains itself is driven by hand: switching that constraint off means
+            // "out", not "find a new target". Auto-targeting it anyway added a second pair of constraints
+            // pulling it back in. Only constraints auto-target made itself are its own to replace.
+            if (SceneConstrainsDanEntry(plugin))
                 return;
 
             string targetTransform = BoneNames.BPKokanTarget;
