@@ -382,6 +382,7 @@ namespace Core_BetterPenetration
             if (animation == null || firstAgent == null)
                 return;
 
+#if HS2 || AI
             // One male, one female: vaginal specific
             if (danAgent != null && secondAgent == null && BoneNames.maleFingerAnimationNames.Contains(animation))
             {
@@ -442,6 +443,33 @@ namespace Core_BetterPenetration
                 secondAgent.AddAnaFingerColliders(firstAgent);
                 return;
             }
+#else
+            if (danAgent != null && BoneNames.maleFingerAnimationNames.Contains(animation))
+            {
+                danAgent.AddFingerColliders(firstAgent);
+
+                if (secondAgent != null)
+                    danAgent.AddFingerColliders(secondAgent);
+
+                return;
+            }
+
+            if (BoneNames.femaleSelfFingerAnimationNames.Contains(animation))
+            {
+                firstAgent.AddFingerColliders(firstAgent);
+                return;
+            }
+
+            if (secondAgent == null)
+                return;
+
+            if (BoneNames.lesbianFingerAnimationNames.Contains(animation))
+            {
+                firstAgent.AddFingerColliders(secondAgent);
+                secondAgent.AddFingerColliders(firstAgent);
+                return;
+            }
+#endif
         }
 
 #if HS2 || AI
