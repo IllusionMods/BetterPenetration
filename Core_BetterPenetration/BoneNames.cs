@@ -6,7 +6,9 @@ namespace Core_BetterPenetration
     static class LookTargets
     {
         internal const string HeadTarget = "k_f_head_00";
+#if HS2 || AI
         internal const string HeadTarget2 = "k_f_head_01";
+#endif
         internal const string KokanTarget = "k_f_kokan_00";
         internal const string BPKokanTarget = "cf_J_Vagina_root";
         internal const string BPAnaTarget = "cf_J_Ana_Root";
