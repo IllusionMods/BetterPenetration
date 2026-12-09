@@ -585,11 +585,17 @@ namespace Core_BetterPenetration
 
         internal static void ClearItemColliders()
         {
-            if (collisionAgents == null || collisionAgents[0] == null)
+            if (collisionAgents == null)
                 return;
 
-            collisionAgents[0].RemoveCollidersFromKokan(m_itemColliders);
-            collisionAgents[0].RemoveCollidersFromAna(m_anaItemColliders);
+            foreach (var collisionAgent in collisionAgents)
+            {
+                if (collisionAgent == null)
+                    continue;
+
+                collisionAgent.RemoveCollidersFromKokan(m_itemColliders);
+                collisionAgent.RemoveCollidersFromAna(m_anaItemColliders);
+            }
         }
 
         internal static void InitializeItemColliderInfo()
