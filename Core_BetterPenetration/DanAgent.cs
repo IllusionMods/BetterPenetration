@@ -621,6 +621,7 @@ namespace Core_BetterPenetration
             {
                 isVaginal = false;
                 isOral = false;
+                isAnal = false;
             }
 
             float distanceChange = lastDanDistance - danDistanceToTarget;
