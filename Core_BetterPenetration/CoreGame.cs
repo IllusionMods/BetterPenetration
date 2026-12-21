@@ -234,6 +234,18 @@ namespace Core_BetterPenetration
             }
         }
 
+        public static void UpdateDisableTargetingWithoutTarget(bool disable)
+        {
+            if (danAgents == null)
+                return;
+
+            foreach (var danAgent in danAgents)
+            {
+                if (danAgent != null && danAgent.m_danOptions != null)
+                    danAgent.m_danOptions.disableTargetingWithoutTarget = disable;
+            }
+        }
+
         public static void UpdateCollisionOptions(int femaleNum, CollisionOptions options)
         {
             if (femaleNum >= collisionAgents.Count || collisionAgents[femaleNum] == null)

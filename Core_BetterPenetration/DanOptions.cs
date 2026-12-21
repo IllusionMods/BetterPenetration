@@ -24,6 +24,15 @@
         public bool isolateOrificeColliders = false;
 #endif
 
+        // When the animation stage has no look-at target, leave the penis bones to the animation instead of re-aiming (straightening) them.
+        // Set to false to restore the old behaviour of always aiming the penis.
+#if HS2 || AI
+        public bool disableTargetingWithoutTarget = true;
+#else
+        // Not verified on the other games, so they keep the old behaviour
+        public bool disableTargetingWithoutTarget = false;
+#endif
+
         public bool limitCorrection;
         public float maxCorrection;
 

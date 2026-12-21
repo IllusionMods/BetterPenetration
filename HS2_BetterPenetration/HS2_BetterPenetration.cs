@@ -53,6 +53,7 @@ namespace HS2_BetterPenetration
         internal static ConfigEntry<float> _kokanFixPositionZ;
         internal static ConfigEntry<float> _kokanFixRotationX;
         internal static ConfigEntry<bool> _isolateOrificeColliders;
+        internal static ConfigEntry<bool> _disableTargetingWithoutTarget;
         internal static ConfigEntry<bool> _enableKokanPushPull;
         internal static ConfigEntry<float> _maxKokanPush;
         internal static ConfigEntry<float> _maxKokanPull;
@@ -149,6 +150,8 @@ namespace HS2_BetterPenetration
             { UpdateCollisionOptions(); };
             (_isolateOrificeColliders = Config.Bind("Options", "Isolate Orifice Colliders", true, "When the animation's target is known (vaginal or anal), only add the male colliders to that orifice. Disable to restore the old behavior of adding them to both orifices when a single male is in the scene. Takes effect the next time the animation changes.")).SettingChanged += (s, e) =>
             { UpdateIsolateOrificeColliders(); };
+            (_disableTargetingWithoutTarget = Config.Bind("Options", "Disable Penis Targeting when No Target Set", true, "When an animation stage has no look-at target (for example Idle, Pull or Drop), leave the penis bones to the animation instead of re-aiming and straightening them. Disable to restore the old behavior. Takes effect immediately.")).SettingChanged += (s, e) =>
+            { UpdateDisableTargetingWithoutTarget(); };
             (_enableKokanPushPull = Config.Bind("Push/Pull", "Vaginal Enable", true, "Enable vaginal push/pull during penetration")).SettingChanged += (s, e) =>
             { UpdateCollisionOptions(); };
             (_maxKokanPush = Config.Bind("Push/Pull", "Vaginal Max Push", 0.075f, "Maximum amount to push the vagina inwards during penetration")).SettingChanged += (s, e) =>
@@ -379,6 +382,14 @@ namespace HS2_BetterPenetration
             CoreGame.UpdateIsolateOrificeColliders(_isolateOrificeColliders.Value);
         }
 
+        internal static void UpdateDisableTargetingWithoutTarget()
+        {
+            if (!inHScene)
+                return;
+
+            CoreGame.UpdateDisableTargetingWithoutTarget(_disableTargetingWithoutTarget.Value);
+        }
+
         internal static void UpdateCollisionOptions()
         {
             if (!inHScene)
@@ -400,7 +411,8 @@ namespace HS2_BetterPenetration
                     _simplifyVaginal[maleNum].Value, _simplifyOral[maleNum].Value, _simplifyAnal[maleNum].Value, _rotateTamaWithShaft[maleNum].Value,
                     _limitCorrection[maleNum].Value, _maxCorrection[maleNum].Value)
                 {
-                    isolateOrificeColliders = _isolateOrificeColliders.Value
+                    isolateOrificeColliders = _isolateOrificeColliders.Value,
+                    disableTargetingWithoutTarget = _disableTargetingWithoutTarget.Value
                 });
             }
 
