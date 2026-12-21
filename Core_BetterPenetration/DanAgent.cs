@@ -682,7 +682,7 @@ namespace Core_BetterPenetration
                 return;
 
             if (m_referenceTarget == null)
-                AdjustDanToTargetNull(targetAgent);
+                AdjustDanToTargetNull(targetAgent, !m_danOptions.disableTargetingWithoutTarget);
             else if (m_referenceTarget.name == LookTargets.KokanTarget || m_referenceTarget.name == LookTargets.BPKokanTarget)
                 AdjustDanToTargetKokan(targetAgent, twoDans);
             else if (m_referenceTarget.name == LookTargets.AnaTarget || m_referenceTarget.name == LookTargets.BPAnaTarget)
@@ -693,7 +693,7 @@ namespace Core_BetterPenetration
                 AdjustDanToTargetNull(targetAgent);
         }
 
-        internal void AdjustDanToTargetNull(CollisionAgent targetAgent)
+        internal void AdjustDanToTargetNull(CollisionAgent targetAgent, bool aimDan = true)
         {
             Vector3 danStartPosition = m_danPoints.GetDanStartPosition();
             Vector3 danTarget = m_danPoints.GetDanEndPosition();
@@ -701,8 +701,13 @@ namespace Core_BetterPenetration
             Vector3 danEndTarget = danStartPosition + danTargetVector * m_baseDanLength;
             float danDistanceToTarget = Vector3.Distance(danStartPosition, danTarget);
 
-            List<Vector3> adjustedDanPoints = AdjustDanPointsToTargets(danTarget, danEndTarget, m_baseDanLength, danDistanceToTarget, out List<Vector3> _, false);
-            m_danPoints.AimDanPoints(adjustedDanPoints, m_danOptions.rotateTamaWithShaft, null);
+            // With no look-at target, re-aiming only straightens whatever the animation (or another mod) did to the penis bones.
+            // The dan points are reset when the stage changes, so skipping the aim leaves the chain to the animator.
+            if (aimDan)
+            {
+                List<Vector3> adjustedDanPoints = AdjustDanPointsToTargets(danTarget, danEndTarget, m_baseDanLength, danDistanceToTarget, out List<Vector3> _, false);
+                m_danPoints.AimDanPoints(adjustedDanPoints, m_danOptions.rotateTamaWithShaft, null);
+            }
 
             Vector3 insideVector = Vector3.Normalize(danEndTarget - danTarget);
 
