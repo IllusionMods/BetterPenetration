@@ -968,11 +968,12 @@ namespace Core_BetterPenetration
 #endif
         }
 
-        // HeadTarget2 only exists for HS2/AI; the KK targets have a single head target
+        // HeadTarget2-4 only exist for HS2/AI; the KK targets have a single head target
         private static bool IsHeadTarget(string targetName)
         {
 #if HS2 || AI
-            return targetName == LookTargets.HeadTarget || targetName == LookTargets.HeadTarget2;
+            return targetName == LookTargets.HeadTarget || targetName == LookTargets.HeadTarget2 ||
+                   targetName == LookTargets.HeadTarget3 || targetName == LookTargets.HeadTarget4;
 #else
             return targetName == LookTargets.HeadTarget;
 #endif
